@@ -17,22 +17,37 @@ h1{margin:0;color:var(--gold);letter-spacing:2px;font-size:25px}header p{color:v
 .team{flex:1;text-align:center}.vs{color:var(--gold);font-size:12px}.score{font-size:25px;color:var(--gold);font-weight:800;white-space:nowrap}
 .prob{display:flex;gap:6px}.p{flex:1;text-align:center;background:#242424;border-radius:8px;padding:9px 3px}.p b{display:block;color:var(--gold);font-size:18px}.p small{font-size:10px;color:var(--muted)}
 .card-actions{display:flex;gap:8px;margin-top:12px}.card-actions button{flex:1}.detail{border-color:#806322}.detail h3{color:var(--gold);margin:0 0 10px}.detail-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #303030;gap:10px;font-size:13px}.detail-row span:last-child{text-align:right;color:#eee}
-#status{color:var(--muted);font-size:12px;text-align:center;padding:12px}.foot{color:#777;text-align:center;font-size:11px;padding:25px 10px}
+#status{color:var(--muted);font-size:12px;text-align:center;padding:12px}.foot{color:#777;text-align:center;font-size:11px;padding:25px 10px}.leaguebar{display:flex;gap:7px;overflow:auto;padding:4px 0 10px}.leaguebtn{white-space:nowrap;border:1px solid #443719;background:#141414;color:#ddd;border-radius:9px;padding:8px 11px;font-size:12px}.leaguebtn.active{border-color:var(--gold);color:var(--gold)}.teamline{display:flex;align-items:center;justify-content:center;gap:6px}.teamlogo{width:30px;height:30px;object-fit:contain;flex-shrink:0}.compname{color:var(--gold);font-size:11px;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style></head>
 <body><header><h1>PRIME SPORT AI</h1><p>SPORTS ANALYTICS • LIVE MATCH CENTER</p></header>
 <div class="wrap">
 <div class="hero"><strong>Центр матчів LIVE</strong><div class="sub">Рахунок та статус оновлюються автоматично кожні 20 секунд. Прогнози — орієнтовна математична оцінка, не гарантія.</div></div>
-<div class="tabs" id="sports"></div>
+<div class="tabs" id="sports"></div><div class="leaguebar" id="leagues"></div>
 <div class="toolbar"><button class="btn primary" onclick="loadMatches()">ОНОВИТИ</button><button class="btn" onclick="setMode('all')">УСІ МАТЧІ</button><button class="btn" onclick="setMode('live')">● LIVE</button><button class="btn" onclick="showArchive()">АРХІВ</button></div>
 <div class="section" id="heading">МАТЧІ</div><div id="matches"></div><div id="status">Завантаження...</div>
 <div class="foot">PRIME SPORT AI · Дані матчу залежать від постачальника ESPN та доступності трансляції.</div></div>
 <script>
-const sports=[["Футбол","soccer/eng.1"],["Баскетбол","basketball/nba"],["Теніс","tennis/atp"],["Хокей","hockey/nhl"],["Волейбол","volleyball/fivb"],["Бейсбол","baseball/mlb"]];
-let selected=0,events=[],mode="all",archive=JSON.parse(localStorage.getItem("primeArchive")||"[]"),timer=null,detailId=null,lastUpdated=null;
+const sports=[
+{name:"Футбол",leagues:[["Англія · Прем'єр-ліга","soccer/eng.1"],["Іспанія · Ла Ліга","soccer/esp.1"],["Італія · Серія А","soccer/ita.1"],["Німеччина · Бундесліга","soccer/ger.1"],["Франція · Ліга 1","soccer/fra.1"],["Нідерланди · Ередивізі","soccer/ned.1"],["Португалія · Прімейра","soccer/por.1"],["США · MLS","soccer/usa.1"],["Ліга чемпіонів УЄФА","soccer/uefa.champions"],["Ліга Європи УЄФА","soccer/uefa.europa"],["Чемпіонат світу FIFA","soccer/fifa.world"],["Україна · Прем'єр-ліга","soccer/ukr.1"]]},
+{name:"Баскетбол",leagues:[["NBA","basketball/nba"],["WNBA","basketball/wnba"],["NCAA · чоловіки","basketball/mens-college-basketball"],["NCAA · жінки","basketball/womens-college-basketball"],["Євроліга","basketball/euroleague"]]},
+{name:"Теніс",leagues:[["ATP","tennis/atp"],["WTA","tennis/wta"]]},
+{name:"Хокей",leagues:[["NHL","hockey/nhl"],["AHL","hockey/ahl"],["NCAA","hockey/mens-college-hockey"]]},
+{name:"Волейбол",leagues:[["NCAA · жінки","volleyball/womens-college-volleyball"],["NCAA · чоловіки","volleyball/mens-college-volleyball"]]},
+{name:"Бейсбол",leagues:[["MLB","baseball/mlb"],["NCAA","baseball/college-baseball"]]},
+{name:"Американський футбол",leagues:[["NFL","football/nfl"],["NCAA","football/college-football"],["CFL","football/cfl"]]},
+{name:"Регбі",leagues:[["Регбі-юніон","rugby/union"],["Регбі-ліг","rugby/league"]]},
+{name:"Гольф",leagues:[["PGA Tour","golf/pga"],["LPGA","golf/lpga"]]},
+{name:"MMA",leagues:[["UFC","mma/ufc"]]},
+{name:"Автоспорт",leagues:[["Формула-1","racing/f1"],["NASCAR","racing/nascar"]]},
+{name:"Крикет",leagues:[["ICC","cricket/icc"]]}
+];
+let selected=0,selectedLeague=-1,events=[],mode="all",archive=JSON.parse(localStorage.getItem("primeArchive")||"[]"),timer=null,detailId=null,lastUpdated=null;
 const el=id=>document.getElementById(id);
-function tabs(){el("sports").innerHTML=sports.map((s,i)=>'<button class="tab '+(i===selected?'active':'')+'" onclick="selected='+i+';tabs();loadMatches()">'+s[0]+'</button>').join("")}
+function tabs(){el("sports").innerHTML=sports.map((s,i)=>'<button class="tab '+(i===selected?'active':'')+'" onclick="selected='+i+';selectedLeague=-1;tabs();loadMatches()">'+s.name+'</button>').join("");renderLeagues()}
+function renderLeagues(){let ls=sports[selected].leagues;el("leagues").innerHTML='<button class="leaguebtn '+(selectedLeague===-1?'active':'')+'" onclick="selectedLeague=-1;renderLeagues();loadMatches()">Усі турніри</button>'+ls.map((l,i)=>'<button class="leaguebtn '+(i===selectedLeague?'active':'')+'" onclick="selectedLeague='+i+';renderLeagues();loadMatches()">'+l[0]+'</button>').join("")}
 function date(v){try{return new Date(v).toLocaleString("uk-UA",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}catch{return "Час уточнюється"}}
 function competitors(e){let t=e.competitions?.[0]?.competitors||[];return [t.find(x=>x.homeAway==="home")||t[0],t.find(x=>x.homeAway==="away")||t[1]]}
+function logo(team){let u=team?.team?.logo||team?.team?.logos?.[0]?.href||"";return u?'<img class="teamlogo" src="'+u+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<span class="teamlogo"></span>'}
 function isLive(e){let s=e.status?.type;return !!(s?.state==="in"||s?.name==="STATUS_IN_PROGRESS"||s?.shortDetail?.toLowerCase().includes("live"))}
 function isDone(e){return !!e.status?.type?.completed}
 function recordScore(s){let m=(s||"").match(/(\d+)-(\d+)-(\d+)/);return m?Number(m[1])*3+Number(m[2]):0}
@@ -56,7 +71,7 @@ function render(list){let filtered=mode==="live"?list.filter(isLive):list;el("ma
 if(!filtered.length){el("matches").innerHTML='<div class="empty">'+(mode==="live"?"Зараз немає активних матчів у вибраному виді спорту.":"У цьому календарі матчів не знайдено.")+'</div>';return}
 filtered.forEach(e=>{let [h,a]=competitors(e);if(!h||!a)return;let live=isLive(e),done=isDone(e),p=live?liveOdds(e):{home:pregame(e),away:100-pregame(e)},card=document.createElement("div");card.className="match";
 let hs=h.score??"–",as=a.score??"–";
-card.innerHTML='<div class="match-top"><span>'+date(e.date)+'</span><span class="badge '+(live?"live":"")+'">'+(live?"● LIVE · ":"")+(done?"ЗАВЕРШЕНО":statusText(e))+'</span></div><div class="teams"><div class="team">'+(h.team?.displayName||"Команда 1")+'</div><div class="score">'+hs+' : '+as+'</div><div class="team">'+(a.team?.displayName||"Команда 2")+'</div></div><div class="prob"><div class="p"><b>'+p.home+'%</b><small>Перемога 1</small></div><div class="p"><b>'+p.away+'%</b><small>Перемога 2</small></div></div><div class="sub" style="margin-top:9px">'+(live?"LIVE-оцінка змінюється з рахунком і часом матчу.":"Попередня оцінка за доступними даними.")+'</div><div class="card-actions"><button class="btn" onclick="toggleDetail(\''+e.id+'\')">ДЕТАЛІ / ПРОГНОЗ</button></div><div id="d-'+e.id+'"></div>';
+card.innerHTML='<div class="match-top"><span>'+date(e.date)+'</span><span class="compname">'+(e._leagueName||sports[selected].name)+'</span><span class="badge '+(live?"live":"")+'">'+(live?"● LIVE · ":"")+(done?"ЗАВЕРШЕНО":statusText(e))+'</span></div><div class="teams"><div class="team"><div class="teamline">'+logo(h)+'<span>'+(h.team?.displayName||"Команда 1")+'</span></div></div><div class="score">'+hs+' : '+as+'</div><div class="team"><div class="teamline"><span>'+(a.team?.displayName||"Команда 2")+'</span>'+logo(a)+'</div></div></div><div class="prob"><div class="p"><b>'+p.home+'%</b><small>Перемога 1</small></div><div class="p"><b>'+p.away+'%</b><small>Перемога 2</small></div></div><div class="sub" style="margin-top:9px">'+(live?"LIVE-оцінка змінюється з рахунком і часом матчу.":"Попередня оцінка за доступними даними.")+'</div><div class="card-actions"><button class="btn" onclick="toggleDetail(\''+e.id+'\')">ДЕТАЛІ / ПРОГНОЗ</button></div><div id="d-'+e.id+'"></div>';
 el("matches").appendChild(card);
 if(detailId===String(e.id))showDetail(e);
 if(done&&!archive.some(x=>x.id===e.id)){archive.unshift({id:e.id,sport:sports[selected][0],name:(h.team?.displayName||"")+" — "+(a.team?.displayName||""),date:e.date,result:statusText(e)+" · "+hs+":"+as});archive=archive.slice(0,200);localStorage.setItem("primeArchive",JSON.stringify(archive))}
@@ -67,8 +82,8 @@ let rows=[["Статус",statusText(e)],["Період / тайм",e.status?.pe
 if(sit)rows.push(["Ситуація",sit]);
 let leaders=c?.leaders||[];leaders.forEach(x=>{let leader=x.leaders?.[0];if(leader)rows.push([x.displayName||x.name,leader.athlete?.displayName+" · "+leader.displayValue])});
 box.className="detail";box.innerHTML='<h3>'+(live?"● LIVE — поточний прогноз":"Аналітика матчу")+'</h3>'+rows.map(r=>'<div class="detail-row"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>').join("")+'<div class="sub" style="margin-top:10px">Оцінка є спрощеною моделлю на основі рахунку, часу та доступних передматчевих записів. Вона не є офіційною статистичною ймовірністю.</div>'}
-async function loadMatches(){el("heading").textContent=mode==="live"?"МАТЧІ В РЕАЛЬНОМУ ЧАСІ":"МАТЧІ · "+sports[selected][0].toUpperCase();el("status").textContent="Оновлюю дані...";try{let r=await fetch("https://site.api.espn.com/apis/site/v2/sports/"+sports[selected][1]+"/scoreboard?_="+Date.now());if(!r.ok)throw Error("HTTP "+r.status);let d=await r.json();events=d.events||[];lastUpdated=new Date();render(events);el("status").textContent="Останнє оновлення: "+lastUpdated.toLocaleTimeString("uk-UA")+" · автооновлення кожні 20 с"}catch(e){el("status").textContent="Не вдалося оновити дані. Перевір інтернет або спробуй пізніше."}}
+async function loadMatches(){el("heading").textContent=mode==="live"?"МАТЧІ В РЕАЛЬНОМУ ЧАСІ":"МАТЧІ · "+sports[selected].name.toUpperCase();el("status").textContent="Завантажую доступні чемпіонати...";let leagues=sports[selected].leagues.filter((x,i)=>selectedLeague===-1||i===selectedLeague);try{let results=await Promise.allSettled(leagues.map(async l=>{let r=await fetch("https://site.api.espn.com/apis/site/v2/sports/"+l[1]+"/scoreboard?_="+Date.now());if(!r.ok)throw Error("HTTP "+r.status);let d=await r.json();return (d.events||[]).map(e=>({...e,_leagueName:l[0],_leaguePath:l[1]}))}));let good=results.filter(x=>x.status==="fulfilled").flatMap(x=>x.value);events=good.filter((e,i,a)=>a.findIndex(x=>x.id===e.id)===i).sort((a,b)=>new Date(a.date)-new Date(b.date));lastUpdated=new Date();render(events);let failed=results.filter(x=>x.status==="rejected").length;el("status").textContent="Матчів: "+events.length+" · чемпіонатів із даними: "+(results.length-failed)+"/"+results.length+" · оновлено "+lastUpdated.toLocaleTimeString("uk-UA")+" · автооновлення 45 с"}catch(e){el("status").textContent="Не вдалося отримати дані. Перевір інтернет або спробуй пізніше."}}
 function setMode(v){mode=v;render(events);el("heading").textContent=v==="live"?"МАТЧІ В РЕАЛЬНОМУ ЧАСІ":"УСІ МАТЧІ"}
 function showArchive(){detailId=null;el("heading").textContent="АРХІВ ЗАВЕРШЕНИХ МАТЧІВ";el("matches").innerHTML=archive.length?archive.map(x=>'<div class="match"><div class="match-top">'+x.sport+' · '+date(x.date)+'</div><b>'+x.name+'</b><div class="sub">'+x.result+'</div></div>').join(""):'<div class="empty">Архів поки порожній.</div>';el("status").textContent="Архів зберігається на цьому пристрої."}
-tabs();loadMatches();timer=setInterval(()=>{if(document.visibilityState==="visible")loadMatches()},20000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")loadMatches()});
+tabs();loadMatches();timer=setInterval(()=>{if(document.visibilityState==="visible")loadMatches()},45000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")loadMatches()});
 </script></body></html>
