@@ -28,18 +28,23 @@ h1{margin:0;color:var(--gold);letter-spacing:2px;font-size:25px}header p{color:v
 <div class="foot">PRIME SPORT AI · Дані матчу залежать від постачальника ESPN та доступності трансляції.</div></div>
 <script>
 const sports=[
-{name:"Футбол",leagues:[["Англія · Прем'єр-ліга","soccer/eng.1"],["Іспанія · Ла Ліга","soccer/esp.1"],["Італія · Серія А","soccer/ita.1"],["Німеччина · Бундесліга","soccer/ger.1"],["Франція · Ліга 1","soccer/fra.1"],["Нідерланди · Ередивізі","soccer/ned.1"],["Португалія · Прімейра","soccer/por.1"],["США · MLS","soccer/usa.1"],["Ліга чемпіонів УЄФА","soccer/uefa.champions"],["Ліга Європи УЄФА","soccer/uefa.europa"],["Чемпіонат світу FIFA","soccer/fifa.world"],["Україна · Прем'єр-ліга","soccer/ukr.1"]]},
+{name:"Футбол",leagues:[["Англія · Прем'єр-ліга","soccer/eng.1"],["Англія · Чемпіоншип","soccer/eng.2"],["Шотландія · Прем'єршип","soccer/sco.1"],["Бразилія · Серія A","soccer/bra.1"],["Мексика · Ліга MX","soccer/mex.1"],["Жіноча NWSL","soccer/usa.nwsl"],["Кубок Лібертадорес","soccer/conmebol.libertadores"],["Іспанія · Ла Ліга","soccer/esp.1"],["Італія · Серія А","soccer/ita.1"],["Німеччина · Бундесліга","soccer/ger.1"],["Франція · Ліга 1","soccer/fra.1"],["Нідерланди · Ередивізі","soccer/ned.1"],["Португалія · Прімейра","soccer/por.1"],["США · MLS","soccer/usa.1"],["Ліга чемпіонів УЄФА","soccer/uefa.champions"],["Ліга Європи УЄФА","soccer/uefa.europa"],["Чемпіонат світу FIFA","soccer/fifa.world"],["Кубок конференцій УЄФА","soccer/uefa.europa.conf"]]},
 {name:"Баскетбол",leagues:[["NBA","basketball/nba"],["WNBA","basketball/wnba"],["NCAA · чоловіки","basketball/mens-college-basketball"],["NCAA · жінки","basketball/womens-college-basketball"],["Євроліга","basketball/euroleague"]]},
 {name:"Теніс",leagues:[["ATP","tennis/atp"],["WTA","tennis/wta"]]},
 {name:"Хокей",leagues:[["NHL","hockey/nhl"],["AHL","hockey/ahl"],["NCAA","hockey/mens-college-hockey"]]},
-{name:"Волейбол",leagues:[["NCAA · жінки","volleyball/womens-college-volleyball"],["NCAA · чоловіки","volleyball/mens-college-volleyball"]]},
+{name:"Волейбол",leagues:[["FIVB · жінки","volleyball/fivb.w"],["FIVB · чоловіки","volleyball/fivb.m"]]},
 {name:"Бейсбол",leagues:[["MLB","baseball/mlb"],["NCAA","baseball/college-baseball"]]},
 {name:"Американський футбол",leagues:[["NFL","football/nfl"],["NCAA","football/college-football"],["CFL","football/cfl"]]},
-{name:"Регбі",leagues:[["Регбі-юніон","rugby/union"],["Регбі-ліг","rugby/league"]]},
+{name:"Регбі",leagues:[["Регбі · Six Nations","rugby/180659"],["Регбі · World Cup","rugby/164205"],["Регбі-ліг · NRL","rugby-league/3"]]},
 {name:"Гольф",leagues:[["PGA Tour","golf/pga"],["LPGA","golf/lpga"]]},
 {name:"MMA",leagues:[["UFC","mma/ufc"]]},
-{name:"Автоспорт",leagues:[["Формула-1","racing/f1"],["NASCAR","racing/nascar"]]},
-{name:"Крикет",leagues:[["ICC","cricket/icc"]]}
+{name:"Автоспорт",leagues:[["Формула-1","racing/f1"],["IndyCar","racing/irl"],["NASCAR Cup","racing/nascar-premier"]]},
+{name:"Крикет",leagues:[["ICC T20","cricket/icc.t20"],["IPL","cricket/ipl"]]},
+{name:"Лакрос",leagues:[["PLL","lacrosse/pll"],["NLL","lacrosse/nll"]]},
+{name:"Австралійський футбол",leagues:[["AFL","australian-football/afl"]]},
+{name:"Хокей на траві",leagues:[["FIH","field-hockey/fih"]]},
+{name:"Водне поло",leagues:[["FINA · чоловіки","water-polo/m"],["FINA · жінки","water-polo/w"]]},
+{name:"Софтбол",leagues:[["NCAA","softball/college-softball"]]}
 ];
 let selected=0,selectedLeague=-1,events=[],mode="all",archive=JSON.parse(localStorage.getItem("primeArchive")||"[]"),timer=null,detailId=null,lastUpdated=null;
 const el=id=>document.getElementById(id);
